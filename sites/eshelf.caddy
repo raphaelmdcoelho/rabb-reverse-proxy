@@ -1,0 +1,3 @@
+{$ESHELF_DOMAIN} {
+	reverse_proxy eshelf-web:80
+}

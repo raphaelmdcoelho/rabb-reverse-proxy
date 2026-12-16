@@ -1,0 +1,26 @@
+# The only thing on this VPS that listens on ports 80 and 443. Apps publish no ports: they join the
+# external "edge" network, and a file in sites/ tells Caddy which hostname goes to which app.
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp" # HTTP/3
+      - "8080:8080" # plain HTTP: the frozen EShelf snapshot (sites/eshelf-frozen.caddy)
+    env_file: .env # hostnames, read by the files in sites/
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./sites:/etc/caddy/sites:ro
+      - caddy-data:/data # certificates: keep this volume, or every restart asks Let's Encrypt again
+      - caddy-config:/config
+    networks: [edge]
+
+networks:
+  edge:
+    external: true # created once with: docker network create edge
+
+volumes:
+  caddy-data:
+  caddy-config:

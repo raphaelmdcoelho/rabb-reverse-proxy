@@ -1,0 +1,4 @@
+# Frozen EShelf snapshot (docker-compose.frozen.yml in the eshelf repo), on its own plain-HTTP port.
+:8080 {
+	reverse_proxy frozen-web:80
+}
