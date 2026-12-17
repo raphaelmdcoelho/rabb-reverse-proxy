@@ -1,3 +1,8 @@
 {$ESHELF_DOMAIN} {
 	reverse_proxy eshelf-web:80
 }
+
+# www was served by EShelf's old Caddy (DOMAIN=rabb.com.br, www.rabb.com.br); send it to the bare domain.
+www.{$ESHELF_DOMAIN} {
+	redir https://{$ESHELF_DOMAIN}{uri} permanent
+}
