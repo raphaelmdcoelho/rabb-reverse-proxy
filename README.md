@@ -44,31 +44,27 @@ internet -> Caddy (80, 443) -> edge network -> eshelf-web:80   (rabb.com.br)
 
 ## Deploy on the VPS
 
-First time:
+Every push to `main` deploys through GitHub Actions (`.github/workflows/deploy.yml`): it copies `Caddyfile`, `docker-compose.yml` and `sites/` to `/opt/rabb-reverse-proxy`, runs `docker compose up -d`, then reloads Caddy. The reload validates first, so an invalid config fails the job and the old one keeps running. The workflow can also be run by hand from the Actions tab.
+
+First time, on the VPS (the repo is not cloned there; the workflow delivers the files):
 
 ```sh
 docker network create edge          # skip if it exists (EShelf's CI creates it too)
-git clone <this repo> /opt/rabb-reverse-proxy && cd /opt/rabb-reverse-proxy
-cp .env.example .env && $EDITOR .env
-docker compose up -d
+mkdir -p /opt/rabb-reverse-proxy && cd /opt/rabb-reverse-proxy
+printf 'ESHELF_DOMAIN=...\nGARMR_DOMAIN=...\n' > .env   # same keys as .env.example; never overwritten by the deploy
 ```
 
-After a change to `sites/` or the `Caddyfile`, check it, then reload without dropping connections:
+In this repo's GitHub settings add the secrets `VPS_SSH_KEY`, `VPS_KNOWN_HOSTS`, `VPS_USER`, `VPS_HOST` and `VPS_PORT` (the same ones EShelf uses).
 
-```sh
-docker compose exec caddy caddy validate --config /etc/caddy/Caddyfile
-docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile
-```
-
-A change to `.env` or `docker-compose.yml` needs `docker compose up -d`.
+A change to `.env` is made by hand on the VPS, then `docker compose up -d` there.
 
 ## Moving EShelf and Garmr onto it (once)
 
 Until now EShelf's own Caddy holds ports 80 and 443, so this proxy cannot start while it does. Expect a minute or two of downtime for EShelf.
 
-1. Prepare: clone this repo to the VPS, create `.env`, make sure `docker network create edge` has been done. Add the DNS record for `GARMR_DOMAIN`.
+1. Prepare: create `/opt/rabb-reverse-proxy/.env` and add the repo's secrets (above), make sure `docker network create edge` has been done. Add the DNS record for `GARMR_DOMAIN`.
 2. Merge the EShelf change (its CI redeploys; the new `web` container no longer publishes 80/443). EShelf is down from here.
-3. `docker compose up -d` in this repo. Caddy asks Let's Encrypt for new certificates (the old ones lived in EShelf's `caddy` volume), which takes a few seconds.
+3. Run the Deploy workflow of this repo (Actions tab, or push to `main`). Caddy asks Let's Encrypt for new certificates (the old ones lived in EShelf's `caddy` volume), which takes a few seconds.
 4. Check `https://<ESHELF_DOMAIN>`, and port 8080 for the frozen snapshot.
 5. Start Garmr from its repo (`docker compose up -d`) and check `https://<GARMR_DOMAIN>/health`.
 6. Once everything works, remove EShelf's old volume: `docker volume rm eshelf_caddy`.
