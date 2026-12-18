@@ -41,7 +41,8 @@ internet -> Caddy (80, 443) -> edge network -> eshelf-web:80   (eshelf.rabb.com.
    ```
 
 3. Add `MYAPP_DOMAIN` to `.env` and `.env.example`, and a DNS record for it pointing at the VPS.
-4. Reload (below).
+4. On the VPS, add `MYAPP_DOMAIN` to `/opt/rabb-reverse-proxy/.env` **and recreate the container**: `cd /opt/rabb-reverse-proxy && docker compose up -d --force-recreate caddy`. Caddy reads `.env` only when its container is created, so a reload alone (and the deploy's `docker compose up -d`) leaves the new variable empty and fails with `server block without any key`. The old config keeps running meanwhile. Recreating restarts the proxy for a few seconds; certificates live in the `caddy-data` volume and are not asked for again.
+5. Merge the change, or reload (below).
 
 ## Deploy on the VPS
 
