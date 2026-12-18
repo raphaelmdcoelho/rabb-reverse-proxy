@@ -3,8 +3,8 @@
 The one Caddy on the VPS. It owns ports 80 and 443, gets the HTTPS certificates, and sends each hostname to an app. The apps (EShelf, Garmr) run their own containers, publish no ports and join the shared Docker network `edge`.
 
 ```
-internet -> Caddy (80, 443) -> edge network -> eshelf-web:80   (rabb.com.br)
-                                            -> garmr:3000      (auth.rabb.com.br)
+internet -> Caddy (80, 443) -> edge network -> eshelf-web:80   (eshelf.rabb.com.br)
+                                            -> garmr:3000      (auth.rabb.com.br; rabb.com.br redirects here)
                                             -> frozen-web:80   (port 8080, plain HTTP)
 ```
 
@@ -13,7 +13,7 @@ internet -> Caddy (80, 443) -> edge network -> eshelf-web:80   (rabb.com.br)
 - `docker-compose.yml`: Caddy, the `edge` network, and a volume for certificates.
 - `Caddyfile`: only imports `sites/*.caddy`.
 - `sites/<app>.caddy`: one file per app. The hostnames come from `.env`.
-- `.env`: `ESHELF_DOMAIN`, `GARMR_DOMAIN`. Copy `.env.example`. Not committed.
+- `.env`: `ESHELF_DOMAIN`, `GARMR_DOMAIN`, `ROOT_DOMAIN`. Copy `.env.example`. Not committed.
 
 ## Add an app
 
@@ -51,7 +51,7 @@ First time, on the VPS (the repo is not cloned there; the workflow delivers the 
 ```sh
 docker network create edge          # skip if it exists (EShelf's CI creates it too)
 mkdir -p /opt/rabb-reverse-proxy && cd /opt/rabb-reverse-proxy
-printf 'ESHELF_DOMAIN=...\nGARMR_DOMAIN=...\n' > .env   # same keys as .env.example; never overwritten by the deploy
+printf 'ESHELF_DOMAIN=...\nGARMR_DOMAIN=...\nROOT_DOMAIN=...\n' > .env   # same keys as .env.example; never overwritten by the deploy
 ```
 
 In this repo's GitHub settings add the secrets `VPS_SSH_KEY`, `VPS_KNOWN_HOSTS`, `VPS_USER`, `VPS_HOST` and `VPS_PORT` (the same ones EShelf uses).
