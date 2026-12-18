@@ -1,0 +1,3 @@
+{$PHYSCAL_DOMAIN} {
+	reverse_proxy physcal:3000
+}
