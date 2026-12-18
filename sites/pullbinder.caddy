@@ -1,0 +1,4 @@
+{$PULLBINDER_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy pull-binder:3000
+}
