@@ -6,6 +6,7 @@ The one Caddy on the VPS. It owns ports 80 and 443, gets the HTTPS certificates,
 internet -> Caddy (80, 443) -> edge network -> eshelf-web:80   (eshelf.rabb.com.br)
                                             -> garmr:3000      (auth.rabb.com.br; rabb.com.br redirects here)
                                             -> physcal:3000    (physcal.rabb.com.br)
+                                            -> pull-binder:3000 (pullbinder.rabb.com.br)
                                             -> frozen-web:80   (port 8080, plain HTTP)
 ```
 
@@ -14,7 +15,7 @@ internet -> Caddy (80, 443) -> edge network -> eshelf-web:80   (eshelf.rabb.com.
 - `docker-compose.yml`: Caddy, the `edge` network, and a volume for certificates.
 - `Caddyfile`: only imports `sites/*.caddy`.
 - `sites/<app>.caddy`: one file per app. The hostnames come from `.env`.
-- `.env`: `ESHELF_DOMAIN`, `GARMR_DOMAIN`, `ROOT_DOMAIN`, `PHYSCAL_DOMAIN`. Copy `.env.example`. Not committed.
+- `.env`: `ESHELF_DOMAIN`, `GARMR_DOMAIN`, `ROOT_DOMAIN`, `PHYSCAL_DOMAIN`, `PULLBINDER_DOMAIN`. Copy `.env.example`. Not committed.
 
 ## Add an app
 
