@@ -1,0 +1,3 @@
+{$BKGEN_DOMAIN} {
+	reverse_proxy bkgen:3000
+}
