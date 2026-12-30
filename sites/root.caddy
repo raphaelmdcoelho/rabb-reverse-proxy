@@ -1,0 +1,14 @@
+# The bare domain: /novidades is the public updates page (the novidades repo), everything else lands on Garmr.
+# A redirect, not a second proxy: Garmr's issuer, cookies and Passkeys belong to GARMR_DOMAIN only.
+{$ROOT_DOMAIN} {
+	handle /novidades {
+		redir * /novidades/ permanent
+	}
+	handle_path /novidades/* {
+		encode zstd gzip
+		reverse_proxy novidades-web:80
+	}
+	handle {
+		redir https://{$GARMR_DOMAIN}{uri} permanent
+	}
+}
